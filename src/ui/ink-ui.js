@@ -43,7 +43,7 @@ function button(el,key,word,device='keyboard'){const signature='ink|'+device+(de
 // field with a quick fade, held by one translucent strip of masking tape across its top edge (a page element, never clipped).
 // Everything on it is written with a BIC 4-Color pen: titles are hand-lettered art (red, green for good news, blue counters and
 // letters composed from single glyphs), other lines blue; no keys (they live on the action ruler).
-const vellumSrc="@@asset:assets/ui/tracing-vellum.webp@@",tapeSrc="@@asset:assets/ui/tracing-tape.webp@@",VELLUM=.62,FADE=.2,HAZE=3;
+const vellumSrc="@@asset:assets/ui/tracing-vellum.webp@@",tapeSrc="@@asset:assets/ui/tracing-tape.webp@@",VELLUM=.62,FADE=.2,HAZE=3,LO=.5;
 const BIC={red:0xc4212f,blue:0x1b3591,green:0x1d8a3d,black:0x1e1f26};
 const TITLES={'all five in the jars.':"@@asset:assets/ui/headings/sheet-all-five-in-the-jars.webp@@",
  'avoid the spikes.':"@@asset:assets/ui/headings/sheet-avoid-the-spikes.webp@@",
@@ -170,26 +170,38 @@ async function attach(P,app,below,rect={}){const tex=P.Texture.from(await load(v
   // picture is blurred and shown in their place. (Blurring each layer on its own cost a full set of blur passes per
   // layer, every frame: 12 to 50 frames a second on a mid-range phone in games built from many layers.) A stage
   // that is moved or scaled keeps the per-layer blur below.
-  snapOff(){const m=this.snapHid;if(m){for(const c of m)c.renderable=true;this.snapHid=null}const sp=this.snap;if(sp?.parent)sp.parent.removeChild(sp)},
-  snapshot(f,i){const R=app.renderer,W=app.screen.width,H=app.screen.height,res=R.resolution;let rt=this.rt;
-   if(!rt||rt.width!==W||rt.height!==H||rt.source.resolution!==res){rt?.destroy(true);rt=this.rt=P.RenderTexture.create({width:W,height:H,resolution:res});if(this.snap)this.snap.texture=rt}
-   const sp=this.snap||(this.snap=Object.assign(new P.Sprite(rt),{eventMode:'none',filters:[f]}));
-   // last frame's stand-ins come back, the sheet and everything over it step aside, and the field is drawn alone
-   if(this.snapHid)for(const c of this.snapHid)c.renderable=true;if(sp.parent)sp.parent.removeChild(sp);
-   // While the game's own sheet is up, the score line (everything on the HUD layer but the sheet's words) lies under the
-   // vellum with the field: it is drawn into the same picture and left out of the layer above the sheet.
-   const hud=below&&this.level>0&&below.visible&&below.parent===parent,words=[];
-   const k=parent.getChildIndex(s),over=[];parent.children.forEach((c,j)=>{if(j>=k&&c.visible&&!(hud&&c===below)){over.push(c);c.visible=false}});
-   if(hud)for(const c of below.children)if(this.keep(c)&&c.visible){words.push(c);c.visible=false}
-   try{R.render({container:parent,target:rt,clear:true,clearColor:[0,0,0,0]})}finally{for(const c of over)c.visible=true;for(const c of words)c.visible=true}
-   const hid=this.snapHid=[];parent.children.forEach((c,j)=>{if(j<k&&c.renderable&&c.includeInBuild!==false){c.renderable=false;hid.push(c)}});
-   if(hud)for(const c of below.children)if(!this.keep(c)&&c.renderable){c.renderable=false;hid.push(c)}
-   parent.addChildAt(sp,k)},
+  snapOff(){const m=this.snapHid;if(m){for(const c of m)c.renderable=true;this.snapHid=null}const sp=this.shown;if(sp?.parent)sp.parent.removeChild(sp)},
+  // The field is drawn into the picture at most about 60 times a second (every other frame on a 120 Hz phone), and the
+  // blurred result is kept in a second picture: frames between refreshes, and a still sheet, cost one plain sprite
+  // (drawing and blurring the field every frame held mid-range phones at 60 to 90 frames a second under a sheet).
+  snapshot(f,i){const R=app.renderer,W=app.screen.width,H=app.screen.height,res=R.resolution,now=performance.now();let rt=this.rt,rb=this.rtB;
+   const sized=rt&&rt.width===W&&rt.height===H&&rt.source.resolution===res;
+   if(!sized){rt?.destroy(true);rb?.destroy(true);rt=this.rt=P.RenderTexture.create({width:W,height:H,resolution:res});rb=this.rtB=P.RenderTexture.create({width:W,height:H,resolution:res});
+    if(this.snap)this.snap.texture=rt;if(this.shown)this.shown.texture=rb}
+   const sp=this.snap||(this.snap=Object.assign(new P.Sprite(rt),{eventMode:'none',filters:[f]})),shown=this.shown||(this.shown=Object.assign(new P.Sprite(rb),{eventMode:'none'}));
+   const k0=parent.getChildIndex(s),fresh=!sized||!this.snapHid||!shown.parent||now-(this.snapAt||0)>=15;
+   if(fresh){this.snapAt=now;
+    // last refresh's stand-ins come back, the sheet and everything over it step aside, and the field is drawn alone
+    if(this.snapHid)for(const c of this.snapHid)c.renderable=true;if(shown.parent)shown.parent.removeChild(shown);
+    // While the game's own sheet is up, the score line (everything on the HUD layer but the sheet's words) lies under the
+    // vellum with the field: it is drawn into the same picture and left out of the layer above the sheet.
+    const hud=below&&this.level>0&&below.visible&&below.parent===parent,words=[];
+    const k=parent.getChildIndex(s),over=[];parent.children.forEach((c,j)=>{if(j>=k&&c.visible&&!(hud&&c===below)){over.push(c);c.visible=false}});
+    if(hud)for(const c of below.children)if(this.keep(c)&&c.visible){words.push(c);c.visible=false}
+    try{R.render({container:parent,target:rt,clear:true,clearColor:[0,0,0,0]})}finally{for(const c of over)c.visible=true;for(const c of words)c.visible=true}
+    const hid=this.snapHid=[];parent.children.forEach((c,j)=>{if(j<k&&c.renderable&&c.includeInBuild!==false){c.renderable=false;hid.push(c)}});
+    if(hud)for(const c of below.children)if(!this.keep(c)&&c.renderable){c.renderable=false;hid.push(c)}
+    parent.addChildAt(shown,k)}
+   else if(parent.getChildIndex(shown)!==k0-1)parent.addChildAt(shown,parent.getChildIndex(s));
+   // the blur is baked again only when the field was redrawn or the haze changed (the sheet fading in or out)
+   if(fresh||this.baked!==f.strength){this.baked=f.strength;R.render({container:sp,target:rb,clear:true,clearColor:[0,0,0,0]})}},
   keep(c){return [...quiet,titleC,subC].some(q=>{for(let n=q;n&&n!==below;n=n.parent)if(n===c)return true;return false})},
   flat(){const t=parent.worldTransform;return parent===app.stage&&t.a===1&&t.d===1&&!t.b&&!t.c&&!t.tx&&!t.ty&&!parent.filters?.length&&!parent.mask},
-  diffuse(){const f=this.blur,on=this.haze>0;f.strength=HAZE*this.haze*app.renderer.resolution;
-   if(on&&this.flat()){// the per-layer blur must not also be on
-    for(const c of parent.children)if(c.filters?.includes?.(f)&&c!==this.snap){const rest=c.filters.filter(x=>x!==f);c.filters=rest.length?rest:null;if(c.__no2Wide){c.filterArea=null;c.__no2Wide=false}}
+  // The whole-field blur runs at half resolution with half the strength in its own pixels: the same picture, a quarter of
+  // the blur passes' pixels (on a mid-range phone the frames over 20 ms under a sheet roughly halved).
+  diffuse(){const f=this.blur,on=this.haze>0,whole=on&&this.flat(),lo=whole?LO:1;f.resolution=lo;f.strength=HAZE*this.haze*app.renderer.resolution*lo;
+   if(whole){// the per-layer blur must not also be on
+    for(const c of parent.children)if(c.filters?.includes?.(f)&&c!==this.snap&&c!==this.shown){const rest=c.filters.filter(x=>x!==f);c.filters=rest.length?rest:null;if(c.__no2Wide){c.filterArea=null;c.__no2Wide=false}}
     if(below)for(const c of below.children)if(c.filters?.includes?.(this.dim)){const rest=c.filters.filter(x=>x!==f&&x!==this.dim);c.filters=rest.length?rest:null}
     this.snapshot(f);return}
    {this.snapOff();const i=parent.getChildIndex(s);

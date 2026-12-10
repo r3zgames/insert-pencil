@@ -1,8 +1,8 @@
 {
-  "output": "No2-Arcade-v0.17.5.html",
-  "version": "0.17.5",
-  "lockedSha256": "31026a9a72497f9ab7010f24c8481d6087a56ccf41b2a84263e4cdcc150b2780",
-  "lockedContentSha256": "31026a9a72497f9ab7010f24c8481d6087a56ccf41b2a84263e4cdcc150b2780",
+  "output": "No2-Arcade-v0.17.6.html",
+  "version": "0.17.6",
+  "lockedSha256": "ee2665931380ec5a8c87af2c612158ac087b0041f470a3335304e03f671dbbf7",
+  "lockedContentSha256": "ee2665931380ec5a8c87af2c612158ac087b0041f470a3335304e03f671dbbf7",
   "readme": "src/release/README.txt",
   "document": {
     "template": "src/index.html",
