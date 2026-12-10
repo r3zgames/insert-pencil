@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Privacy policy for the published game (GitHub Pages, /privacy/), linked from the store listings. Plain page: no script, no requests; paper and fonts from the scoreboard page next door (/scores/). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="What No. 2 Arcade sends, why, and how to turn it off.">
+<title>No. 2 Arcade Privacy</title>
+<link rel="icon" type="image/x-icon" href="../scores/ui/icon.ico">
+<style>
+@font-face{font-family:Hand;src:url(../scores/fonts/PatrickHand-Regular.ttf) format('truetype');font-display:swap}
+@font-face{font-family:Marker;src:url(../scores/fonts/PermanentMarker-Regular.ttf) format('truetype');font-display:swap}
+:root{color-scheme:light;--paper:#fbf7ec;--line:#cdd9ef;--margin:#e7a3a3;--ink:#1b3591;--pencil:#3d4250;--soft:#6c707d;--red:#c0392b}
+*{box-sizing:border-box}
+html{background:#6b4a2e}
+body{margin:0;min-height:100vh;color:var(--pencil);font:21px/32px Hand,'Patrick Hand',ui-rounded,system-ui,sans-serif;
+ background:var(--paper) repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px);background-attachment:local}
+body::before{content:"";position:fixed;inset:0 auto 0 104px;width:2px;background:var(--margin);opacity:.7;pointer-events:none}
+main{max-width:860px;margin:0 auto;padding:32px 20px 96px 124px}
+h1{margin:0 0 32px;font:400 44px/64px Marker,Hand,sans-serif;color:var(--ink)}
+h2{margin:32px 0 0;font:400 25px/32px Hand,sans-serif;color:var(--red);border-bottom:1px solid var(--red)}
+p,ul{margin:0}
+ul{padding-left:26px}
+li::marker{color:var(--ink)}
+b{font-weight:400;color:var(--ink)}
+a{color:var(--ink)}
+.meta{color:var(--soft)}
+footer{margin-top:64px;color:var(--soft)}
+@media (max-width:640px){body{font-size:19px}body::before{left:28px}main{padding:24px 14px 72px 44px}h1{font-size:34px;line-height:64px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy</h1>
+<p>No. 2 Arcade is made by R3Z Games LLC. This page says what the game sends, why, and how to turn it off. It covers the website, the desktop apps, the iOS app and the Android app.</p>
+<p class="meta">Last updated: December 10, 2026.</p>
+
+<h2>The short version</h2>
+<ul>
+<li>No account, no name, no email, no ads, no tracking across other apps or sites.</li>
+<li>The game works offline. Your saves stay on your device.</li>
+<li>While "share my scores online" is on (it is on by default), the game sends your scores and anonymous play counts to our own server. Turn it off in settings and the game sends nothing.</li>
+<li>A problem report is sent only when you write one and press send.</li>
+</ul>
+
+<h2>What the game sends while "share my scores online" is on</h2>
+<ul>
+<li><b>A random player id.</b> Made on your device the first time you play. It is not your name, your account or your device's id, and it cannot be traced back to you.</li>
+<li><b>Scores.</b> The game, the score, the three initials you type, and a recording of the buttons pressed during the run. We replay the recording on the game's own rules to check that the score is real. Checked scores and their initials appear on the public scoreboard.</li>
+<li><b>Play counts.</b> Which game was played, in which mode, for how long and with what score; whether the intro comic was watched or skipped; the game's language and version; and what kind of device it ran on (for example "phone" or "desktop").</li>
+<li><b>Country and region.</b> Our server notes the country and region the request came from. It does not store your IP address or your city. To stop abuse it keeps a scrambled, one-way form of the IP address for up to two hours, then deletes it.</li>
+</ul>
+
+<h2>What the game sends only when you ask</h2>
+<ul>
+<li><b>Problem reports.</b> When you fill in the detention slip and press send, we receive what you wrote, which notebook it is about, the game's version and a short line about your device. Reports are filed as issues on the game's public GitHub page, so do not write anything private in one. Links are removed and names are neutralised before a report is filed.</li>
+</ul>
+
+<h2>What the game never collects</h2>
+<p>Your name, email address, phone number, contacts, photos, precise location, advertising id, or anything from other apps. The game contains no advertising and no third-party analytics or tracking code.</p>
+
+<h2>Why we collect it</h2>
+<p>To run the online scoreboard, to catch cheated scores, to fix problems, and to see which games are played so we know what to improve. Nothing is sold, rented or shared for advertising.</p>
+
+<h2>Who can see it</h2>
+<ul>
+<li>Everyone: the public <a href="../scores/">scoreboard</a> (initials and scores) and the public play stats page, which shows totals only and never a player id.</li>
+<li>Only the developer: the individual records, one random id at a time, in a private dashboard.</li>
+<li>Our service providers: Cloudflare runs the server and the database; GitHub hosts the website and the problem reports. They handle the data for us under their own terms.</li>
+</ul>
+
+<h2>Where your saves live</h2>
+<p>High scores, settings, stickers and progress are saved on your device only. On Android, the system's backup may copy them to your own Google account so they come back on a new phone; you control that in Android's settings. Uninstalling the game removes its saves from the device.</p>
+
+<h2>The desktop apps</h2>
+<p>Once a launch, while "share my scores online" is on, the desktop apps ask no2arca.de whether a newer version is out. Nothing about you is sent.</p>
+
+<h2>Links</h2>
+<p>The game opens a link only when you click one (for example the GitHub page). Those sites have their own privacy policies.</p>
+
+<h2>Children</h2>
+<p>The game is not directed at children under 13 and does not knowingly collect personal information from them. It collects no personal information from anyone.</p>
+
+<h2>Turning it off, and deleting your data</h2>
+<p>Turn off "share my scores online" in settings (the pencil sharpener on the locker's top shelf): the game then sends nothing. To have your scores and play records removed from our server, write to <a href="mailto:hello@r3zgames.com">hello@r3zgames.com</a> with the initials, game and approximate date of a score you posted, and we will delete the records tied to that random id.</p>
+
+<h2>How long we keep it</h2>
+<p>Play counts are deleted after 24 months. Scores stay on the scoreboard while it runs, unless you ask us to remove them. Problem reports stay on the public GitHub page until they are closed and removed there.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version is published on this page with a new date.</p>
+
+<h2>Contact</h2>
+<p>R3Z Games LLC, <a href="mailto:hello@r3zgames.com">hello@r3zgames.com</a></p>
+
+<footer><a href="../">No. 2 Arcade</a></footer>
+</main>
+</body>
+</html>

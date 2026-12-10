@@ -52,6 +52,8 @@ jobs:
           cp -R site/review _site/review
           # Crawler and security files: robots.txt, sitemap.xml and security.txt at both
           # /security.txt and /.well-known/security.txt (the upload below keeps hidden folders).
+          # The privacy page (linked from the store listings): one plain file, its fonts and icon come from /scores/.
+          mkdir -p _site/privacy && cp site/privacy/index.html _site/privacy/
           cp site/robots.txt site/sitemap.xml _site/
           mkdir -p _site/.well-known && cp site/well-known/security.txt _site/.well-known/security.txt && cp site/well-known/security.txt _site/security.txt
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9   # v5.0.0
