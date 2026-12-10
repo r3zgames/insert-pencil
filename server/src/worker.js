@@ -2,9 +2,13 @@
 import { GAMES } from '../dist/games.js';
 import { createHandler } from './handler.js';
 import { dispatch } from './dispatch.js';
+import { prune } from './prune.js';
 
 const handle = createHandler(GAMES);
 export default {
   fetch: (request, env) => handle(request, env),
-  scheduled: (event, env, ctx) => ctx.waitUntil(dispatch(env).then(r => console.log(JSON.stringify(r)))),
+  scheduled: (event, env, ctx) => {
+    ctx.waitUntil(dispatch(env).then(r => console.log(JSON.stringify(r))));
+    ctx.waitUntil(prune(env).then(r => console.log(JSON.stringify(r))));
+  },
 };

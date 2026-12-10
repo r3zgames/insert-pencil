@@ -156,3 +156,6 @@ html[lang=de] body.locker-hub #desk-dialog #dialog-title span.heading-shoe.headi
 html[lang=de] body.locker-hub #desk-dialog #dialog-title span.heading-calculator.heading-calculator.heading-calculator.heading-calculator{height:calc(var(--t-head) * 1.68)!important}
 html[lang=de] body.locker-hub #desk-dialog #dialog-title span.heading-eraser.heading-eraser.heading-eraser.heading-eraser{height:calc(var(--t-head) * 1.58)!important}
 html[lang=fr] body.locker-hub #desk-dialog #dialog-title span.heading-padsetup.heading-padsetup.heading-padsetup.heading-padsetup{height:calc(var(--t-head) * 1.03)!important}
+/* Touch screens: a long press never selects the interface's words (holding "hold to skip" brought up the phone's
+   copy menu); fields the player types in keep selection. Computers unchanged. */
+@media (pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}}

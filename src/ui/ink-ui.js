@@ -166,13 +166,39 @@ async function attach(P,app,below,rect={}){const tex=P.Texture.from(await load(v
   // Prototype (WebGL): real vellum diffuses what lies under it, so the game's layers below the sheet (never the words on it) get a
   // soft GPU blur that fades with the sheet; the shell's own sheet (pause, ready card) blurs the field the same way.
   haze:0,blur:new P.BlurFilter({strength:0,quality:3}),
-  diffuse(){const f=this.blur,on=this.haze>0,i=parent.getChildIndex(s);f.strength=HAZE*this.haze*app.renderer.resolution;
+  // One blur for the whole field: every layer under the sheet is drawn once into a screen-sized picture, and that
+  // picture is blurred and shown in their place. (Blurring each layer on its own cost a full set of blur passes per
+  // layer, every frame: 12 to 50 frames a second on a mid-range phone in games built from many layers.) A stage
+  // that is moved or scaled keeps the per-layer blur below.
+  snapOff(){const m=this.snapHid;if(m){for(const c of m)c.renderable=true;this.snapHid=null}const sp=this.snap;if(sp?.parent)sp.parent.removeChild(sp)},
+  snapshot(f,i){const R=app.renderer,W=app.screen.width,H=app.screen.height,res=R.resolution;let rt=this.rt;
+   if(!rt||rt.width!==W||rt.height!==H||rt.source.resolution!==res){rt?.destroy(true);rt=this.rt=P.RenderTexture.create({width:W,height:H,resolution:res});if(this.snap)this.snap.texture=rt}
+   const sp=this.snap||(this.snap=Object.assign(new P.Sprite(rt),{eventMode:'none',filters:[f]}));
+   // last frame's stand-ins come back, the sheet and everything over it step aside, and the field is drawn alone
+   if(this.snapHid)for(const c of this.snapHid)c.renderable=true;if(sp.parent)sp.parent.removeChild(sp);
+   // While the game's own sheet is up, the score line (everything on the HUD layer but the sheet's words) lies under the
+   // vellum with the field: it is drawn into the same picture and left out of the layer above the sheet.
+   const hud=below&&this.level>0&&below.visible&&below.parent===parent,words=[];
+   const k=parent.getChildIndex(s),over=[];parent.children.forEach((c,j)=>{if(j>=k&&c.visible&&!(hud&&c===below)){over.push(c);c.visible=false}});
+   if(hud)for(const c of below.children)if(this.keep(c)&&c.visible){words.push(c);c.visible=false}
+   try{R.render({container:parent,target:rt,clear:true,clearColor:[0,0,0,0]})}finally{for(const c of over)c.visible=true;for(const c of words)c.visible=true}
+   const hid=this.snapHid=[];parent.children.forEach((c,j)=>{if(j<k&&c.renderable&&c.includeInBuild!==false){c.renderable=false;hid.push(c)}});
+   if(hud)for(const c of below.children)if(!this.keep(c)&&c.renderable){c.renderable=false;hid.push(c)}
+   parent.addChildAt(sp,k)},
+  keep(c){return [...quiet,titleC,subC].some(q=>{for(let n=q;n&&n!==below;n=n.parent)if(n===c)return true;return false})},
+  flat(){const t=parent.worldTransform;return parent===app.stage&&t.a===1&&t.d===1&&!t.b&&!t.c&&!t.tx&&!t.ty&&!parent.filters?.length&&!parent.mask},
+  diffuse(){const f=this.blur,on=this.haze>0;f.strength=HAZE*this.haze*app.renderer.resolution;
+   if(on&&this.flat()){// the per-layer blur must not also be on
+    for(const c of parent.children)if(c.filters?.includes?.(f)&&c!==this.snap){const rest=c.filters.filter(x=>x!==f);c.filters=rest.length?rest:null;if(c.__no2Wide){c.filterArea=null;c.__no2Wide=false}}
+    if(below)for(const c of below.children)if(c.filters?.includes?.(this.dim)){const rest=c.filters.filter(x=>x!==f&&x!==this.dim);c.filters=rest.length?rest:null}
+    this.snapshot(f);return}
+   {this.snapOff();const i=parent.getChildIndex(s);
    parent.children.forEach((c,j)=>{const has=c.filters?.includes?.(f),want=on&&j<i&&c.includeInBuild!==false;// a layer used as another's mask is never filtered
     if(want!==!!has){const rest=(c.filters||[]).filter(x=>x!==f);c.filters=want?[...rest,f]:rest.length?rest:null;
      // A layer far larger than the screen (Locker Gauntlet's scrolling halls) would need a filter texture past the GPU's limit and
      // vanish; such a layer blurs only the part on screen (its filter area follows the view each frame).
      if(want){const b=c.getBounds();c.__no2Wide=b.width>app.screen.width*1.5||b.height>app.screen.height*1.5}else if(c.__no2Wide){c.filterArea=null;c.__no2Wide=false}}
-    if(want&&c.__no2Wide){const a=c.toLocal({x:0,y:0}),z=c.toLocal({x:app.screen.width,y:app.screen.height});c.filterArea=new P.Rectangle(Math.min(a.x,z.x),Math.min(a.y,z.y),Math.abs(z.x-a.x),Math.abs(z.y-a.y))}});
+    if(want&&c.__no2Wide){const a=c.toLocal({x:0,y:0}),z=c.toLocal({x:app.screen.width,y:app.screen.height});c.filterArea=new P.Rectangle(Math.min(a.x,z.x),Math.min(a.y,z.y),Math.abs(z.x-a.x),Math.abs(z.y-a.y))}})}
    // The HUD layer rides above the sheet for the sheet's own words; everything else on it (score, best, lives) lies under the
    // vellum like the game: blurred and seen through the paper, never sharp over it or on the tape (review).
    if(below){const d=this.dim,lv=this.level,keep=c=>[...quiet,titleC,subC].some(k=>{for(let n=k;n&&n!==below;n=n.parent)if(n===c)return true;return false});d.alpha=1-VELLUM*lv;

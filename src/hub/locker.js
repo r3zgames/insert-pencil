@@ -123,7 +123,7 @@ class LockerRenderer{
     document.body.classList.add('locker-hub');const st=document.createElement('style');st.textContent=LOCKER_CSS+(g.No2HeadingCSS||'');document.head.append(st);
     const dlg=$('desk-dialog');if(dlg)new MutationObserver(()=>{this.paintNote();if(dlg.open){const ru=document.getElementById('action-ruler');if(ru){ru.dataset.dx=0;ru.style.removeProperty('translate')}}}).observe(dlg,{attributes:true,attributeFilter:['open']});
     addEventListener('pointermove',e=>{this.pointerLow=e.clientY>innerHeight*.88});
-    setInterval(()=>{if(!this.openBook||!this.playView()){this.peek=0;document.body.classList.remove('tabs-hidden');return}
+    setInterval(()=>{if(!this.openBook||!this.playView()){this.peek=0;if(document.body.classList.contains('tabs-hidden'))document.body.classList.remove('tabs-hidden');return}
       const a=g.No2?.adapter,paused=!!(a?.suspended||a?.api?.get?.()?.paused),want=paused||this.pointerLow?1:0,was=this.peek||0;
       this.peek=was+Math.max(-.25,Math.min(.25,want-was));document.body.classList.toggle('tabs-hidden',this.peek<.6);
       if(this.peek!==was){this.draw();this.layoutPages(a?.aspect||[1440,780])}},50);
@@ -869,7 +869,7 @@ body:has(#desk-dialog[open]) #now-playing{opacity:0;visibility:hidden}
 body:has(#book-view:not(.hidden)) #now-playing{bottom:var(--np-bottom,calc(190 * var(--u)))}
 body[data-view=play] #now-playing{visibility:hidden}
 #now-playing::before{content:'';position:absolute;top:calc(-10 * var(--u));left:38%;width:calc(90 * var(--u));height:calc(22 * var(--u));background:rgba(236,226,196,.75);transform:rotate(3deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-#now-playing img{width:calc(150 * var(--u));min-width:90px;height:auto;filter:drop-shadow(0 2px 2px rgba(40,30,20,.3));animation:np-wobble 2.4s ease-in-out infinite}
+#now-playing img{width:calc(150 * var(--u));min-width:90px;height:auto;filter:drop-shadow(0 2px 2px rgba(40,30,20,.3));animation:np-wobble 2.4s ease-in-out infinite paused}/* turns only while the slip shows */ #now-playing.show img{animation-play-state:running}
 #now-playing .np-words{display:flex;flex-direction:column;line-height:1.15}
 #now-playing .np-kicker,#now-playing .np-tape{font-size:var(--t-meta);opacity:.75}
 #now-playing .np-song{font-size:var(--t-body);color:#22355a}

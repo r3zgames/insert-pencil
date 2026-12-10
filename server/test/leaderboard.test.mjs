@@ -302,4 +302,15 @@ await test('a packed recording (what the client sends) is stored as sent, then v
   const row = env2.DB.db.prepare('SELECT id, inputs FROM scores').get(); assert.equal(row.inputs, JSON.stringify(packed));
   assert.deepEqual(judge(GAMES, { id: row.id, game: 'galgebra', version: Core.CONFIG.version, seed: 1979, claimedScore: game.engine.score, inputs: row.inputs }), { id: row.id, status: 'verified', score: game.engine.score });
 });
+await test('play records older than 24 months are deleted by the cron, newer ones and scores stay', async () => {
+  const { prune, playsCutoff } = await import('../src/prune.js');
+  const envP = { DB: new FakeD1() }, now = Date.parse('2026-12-10T12:00:00Z');
+  assert.equal(playsCutoff(now), '2024-12-10');
+  const ins = envP.DB.db.prepare("INSERT INTO plays (player_id, day, at, kind, version) VALUES (?, ?, 0, 'session', '0.17.4')");
+  for (const day of ['2024-12-09', '2024-12-10', '2026-12-01']) ins.run('d'.repeat(32), day);
+  const w = Math.floor(now / 1000 / 3600), rate = envP.DB.db.prepare('INSERT INTO rate (key, window, count) VALUES (?, ?, 1)');
+  rate.run('old', w - 2); rate.run('last', w - 1); rate.run('now', w);
+  assert.deepEqual(await prune(envP, now), { prunedPlays: 1, prunedRate: 1 });
+  assert.deepEqual(envP.DB.db.prepare('SELECT day FROM plays ORDER BY day').all().map(r => r.day), ['2024-12-10', '2026-12-01']);
+});
 console.log(passed + ' leaderboard checks passed');
